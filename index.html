@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maiyo's Apartments — Rental & Hostel Management</title>
+  <meta name="description" content="Maiyo's Apartments — Saramek Village, Kapsang Sub-Location, Soy Constituency, Uasin Gishu County, P.O. Box 6976-30100." />
+  <meta name="theme-color" content="#064e3b" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#064e3b',
+            emeraldMid: '#047857',
+            emeraldDark: '#022c22',
+            goldMain: '#d4af37',
+            goldLight: '#f3e5ab',
+            goldDark: '#aa8c2c'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-only-card { box-shadow: none !important; border: 1px solid #000 !important; }
+    }
+    .room-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .room-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(6, 78, 59, 0.18); }
+    .hatched {
+      background: repeating-linear-gradient(
+        45deg,
+        #f3f4f6,
+        #f3f4f6 8px,
+        #e5e7eb 8px,
+        #e5e7eb 16px
+      );
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-emeraldDeep text-white shadow-lg border-b-4 border-goldMain no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-goldMain text-emeraldDark font-extrabold flex items-center justify-center text-lg shadow">
+          MA
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide text-goldLight leading-tight">Maiyo's Apartments</h1>
+          <p class="text-[11px] text-emerald-100 leading-tight">
+            Saramek Village, Kapsang Sub-Location, Soy Constituency, Uasin Gishu &bull; P.O. Box 6976-30100
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="installBtn" onclick="triggerInstall()" class="hidden text-xs bg-goldMain text-emeraldDark font-semibold px-3 py-1.5 rounded-lg hover:bg-goldLight transition">
+          Install App
+        </button>
+        <button onclick="openContactsModal()" class="text-xs bg-emeraldMid border border-goldMain/60 text-goldLight px-3 py-1.5 rounded-lg hover:bg-emeraldDark transition">
+          Room Contacts (WhatsApp)
+        </button>
+        <div id="userHeaderControls" class="hidden flex items-center gap-2">
+          <span id="headerUserBadge" class="text-xs bg-emeraldDark text-goldLight px-2.5 py-1 rounded-full border border-goldMain/40"></span>
+          <button onclick="logout()" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-medium transition">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- AUTH VIEW -->
+    <section id="authView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-xl border border-emerald-900/10 overflow-hidden">
+        <div class="bg-emeraldDark px-6 py-4 flex items-center justify-between border-b border-goldMain/40">
+          <h2 id="authTitle" class="text-lg font-bold text-goldLight">Sign In to Maiyo's Apartments</h2>
+          <div class="flex gap-2">
+            <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="text-xs px-3 py-1.5 rounded-lg font-semibold bg-goldMain text-emeraldDark">Login</button>
+            <button id="tabSignupBtn" onclick="switchAuthTab('signup')" class="text-xs px-3 py-1.5 rounded-lg font-semibold bg-emeraldDeep text-emerald-100 border border-emerald-700">Create Tenant Account</button>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+            <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <p id="loginError" class="text-xs text-red-600 hidden"></p>
+          <button type="submit" class="w-full bg-emeraldDeep hover:bg-emeraldMid text-goldLight font-bold py-2.5 rounded-lg transition shadow">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm" onsubmit="handleSignup(event)" class="p-6 space-y-4 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
+              <input id="regName" type="text" required placeholder="e.g. Faith Chebet" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emeraldMid" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Phone Number (WhatsApp)</label>
+              <input id="regPhone" type="tel" required placeholder="0712345678" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emeraldMid" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+            <input id="regEmail" type="email" required placeholder="tenant@example.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+            <input id="regPassword" type="password" required minlength="4" placeholder="Create a password" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emeraldMid" />
+          </div>
+          <p id="signupError" class="text-xs text-red-600 hidden"></p>
+          <button type="submit" class="w-full bg-goldMain hover:bg-goldDark text-emeraldDark font-bold py-2.5 rounded-lg transition shadow">
+            Register Tenant Account
+          </button>
+          <p class="text-[11px] text-slate-500">New accounts are strictly isolated: you will only ever see your own room, balance, receipts, and messages.</p>
+        </form>
+      </div>
+
+      <!-- Testing Credentials & Property Info -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-emeraldDark text-white rounded-2xl p-5 border-2 border-goldMain shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-goldLight uppercase tracking-wider">Quick Test Credentials</h3>
+            <button onclick="resetDemoData()" class="text-[11px] bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded text-goldLight">Reset Demo Data</button>
+          </div>
+          <p class="text-xs text-emerald-100 mb-3">Click any button below to auto-fill and test the roles immediately:</p>
+          <div class="space-y-2">
+            <button onclick="quickFill('owner@maiyosapartments.com','owner123')" class="w-full text-left bg-emeraldDeep hover:bg-emeraldMid border border-goldMain/40 rounded-lg p-3 transition">
+              <div class="text-xs font-bold text-goldLight">Owner (Grandpa)</div>
+              <div class="text-[11px] text-emerald-100">owner@maiyosapartments.com &bull; owner123</div>
+            </button>
+            <button onclick="quickFill('teacher.a1@test.com','tenant123')" class="w-full text-left bg-emeraldDeep hover:bg-emeraldMid border border-emerald-700 rounded-lg p-3 transition">
+              <div class="text-xs font-bold text-emerald-200">Tenant — Plot A, Room A1 (Upgraded Self-Contained)</div>
+              <div class="text-[11px] text-emerald-100">teacher.a1@test.com &bull; tenant123</div>
+            </button>
+            <button onclick="quickFill('tenant.b3@test.com','tenant123')" class="w-full text-left bg-emeraldDeep hover:bg-emeraldMid border border-emerald-700 rounded-lg p-3 transition">
+              <div class="text-xs font-bold text-amber-300">Tenant — Plot B, Room B3 (Has Arrears)</div>
+              <div class="text-[11px] text-emerald-100">tenant.b3@test.com &bull; tenant123</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-emeraldDeep mb-2">Location &amp; Room Booking Contacts</h3>
+          <p class="text-xs text-slate-600 mb-3">
+            <strong>Address:</strong> Saramek Village, Kapsang Sub-Location, Soy Constituency, Uasin Gishu County, P.O. Box 6976-30100.
+          </p>
+          <p class="text-[11px] text-slate-500 mb-2">All numbers support calls &amp; WhatsApp:</p>
+          <div id="authPhoneList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWNER DASHBOARD -->
+    <section id="ownerView" class="hidden space-y-6">
+      <!-- Financial Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="ownerStatsGrid"></div>
+
+      <!-- Owner Action Tabs -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-emeraldDeep px-4 py-3 flex flex-wrap gap-2 items-center justify-between border-b border-goldMain/50">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchOwnerTab('plots')" id="otab-plots" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-goldMain text-emeraldDark">3-Plot Layout (30 Units)</button>
+            <button onclick="switchOwnerTab('requests')" id="otab-requests" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100 hover:text-white">Bookings &amp; Room Changes</button>
+            <button onclick="switchOwnerTab('broadcast')" id="otab-broadcast" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100 hover:text-white">Broadcast Messaging</button>
+            <button onclick="switchOwnerTab('suggestions')" id="otab-suggestions" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100 hover:text-white">Tenant Suggestions</button>
+            <button onclick="switchOwnerTab('ledger')" id="otab-ledger" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100 hover:text-white">Full Payment Ledger</button>
+          </div>
+          <button onclick="resetDemoData()" class="text-[11px] bg-white/10 hover:bg-white/20 text-goldLight px-2.5 py-1 rounded">Reset Demo Data</button>
+        </div>
+
+        <!-- Plots Panel -->
+        <div id="opanel-plots" class="p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="selectPlot('A')" id="plotBtn-A" class="px-4 py-2 rounded-lg text-xs font-bold bg-emeraldDeep text-goldLight border border-goldMain">Plot A — Teachers' Plot</button>
+              <button onclick="selectPlot('B')" id="plotBtn-B" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">Plot B — Bedsitters (Self-Contained)</button>
+              <button onclick="selectPlot('C')" id="plotBtn-C" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">Plot C — New 5-Bedroom (Coming Soon)</button>
+            </div>
+            <div id="plotPriceControl" class="flex items-center gap-2 text-xs"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-[11px] text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emeraldDeep inline-block"></span> Occupied</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-goldMain bg-amber-50 inline-block"></span> Vacant</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600 inline-block"></span> Arrears</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gray-300 inline-block"></span> Coming Soon</span>
+          </div>
+
+          <!-- 2x5 Loaf of Bread Layout -->
+          <div id="plotContainer" class="bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
+        </div>
+
+        <!-- Requests Panel -->
+        <div id="opanel-requests" class="p-6 hidden space-y-4">
+          <h3 class="text-sm font-bold text-emeraldDeep">Pending Booking &amp; Room Change Requests</h3>
+          <div id="ownerRequestsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Broadcast Panel -->
+        <div id="opanel-broadcast" class="p-6 hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onsubmit="sendBroadcast(event)" class="space-y-3">
+            <h3 class="text-sm font-bold text-emeraldDeep">Send Announcement to Tenants</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Target Audience</label>
+              <select id="broadcastTarget" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                <option value="ALL">All Tenants (All Plots)</option>
+                <option value="PLOT_A">Plot A — Teachers Only</option>
+                <option value="PLOT_B">Plot B — Bedsitters Only</option>
+                <option value="PLOT_C">Plot C — New Plot Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+              <input id="broadcastSubject" required placeholder="e.g. Water Maintenance / Rent Reminder" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Message</label>
+              <textarea id="broadcastMessage" rows="4" required placeholder="Write your message here..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+            </div>
+            <button type="submit" class="bg-emeraldDeep hover:bg-emeraldMid text-goldLight text-xs font-bold px-5 py-2.5 rounded-lg">Send Broadcast</button>
+          </form>
+          <div>
+            <h3 class="text-sm font-bold text-emeraldDeep mb-3">Sent Announcements</h3>
+            <div id="ownerBroadcastList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Suggestions Panel -->
+        <div id="opanel-suggestions" class="p-6 hidden space-y-4">
+          <h3 class="text-sm font-bold text-emeraldDeep">Tenant Suggestions &amp; Feedback</h3>
+          <div id="ownerSuggestionsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Full Ledger Panel -->
+        <div id="opanel-ledger" class="p-6 hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-emeraldDeep">Collision-Free Transaction Ledger</h3>
+            <input id="ledgerSearch" oninput="renderLedger()" placeholder="Search room, TXN ID, ref..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-300" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-emeraldDeep text-goldLight">
+                  <th class="p-2.5">TXN ID</th>
+                  <th class="p-2.5">Ref Key</th>
+                  <th class="p-2.5">Room</th>
+                  <th class="p-2.5">Tenant</th>
+                  <th class="p-2.5">Period</th>
+                  <th class="p-2.5">Method</th>
+                  <th class="p-2.5 text-right">Amount (KES)</th>
+                  <th class="p-2.5">Status</th>
+                  <th class="p-2.5">Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TENANT DASHBOARD -->
+    <section id="tenantView" class="hidden space-y-6">
+      <div id="tenantReminderBanner"></div>
+
+      <div id="tenantSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-emeraldDeep px-4 py-3 flex flex-wrap gap-2 border-b border-goldMain/50">
+          <button onclick="switchTenantTab('pay')" id="ttab-pay" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-goldMain text-emeraldDark">Pay Rent (M-Pesa / Airtel)</button>
+          <button onclick="switchTenantTab('receipts')" id="ttab-receipts" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100">My Receipts &amp; History</button>
+          <button onclick="switchTenantTab('rooms')" id="ttab-rooms" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100">Book / Change Room</button>
+          <button onclick="switchTenantTab('messages')" id="ttab-messages" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100">Announcements</button>
+          <button onclick="switchTenantTab('suggest')" id="ttab-suggest" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100">Send Suggestion</button>
+        </div>
+
+        <div id="tpanel-pay" class="p-6"></div>
+        <div id="tpanel-receipts" class="p-6 hidden"></div>
+        <div id="tpanel-rooms" class="p-6 hidden"></div>
+        <div id="tpanel-messages" class="p-6 hidden"></div>
+        <div id="tpanel-suggest" class="p-6 hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-emeraldDark text-emerald-100 text-xs py-4 px-4 mt-8 border-t border-goldMain/40 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left">
+      <span>&copy; 2026 Maiyo's Apartments &bull; Saramek Village, Kapsang Sub-Location, Soy Constituency, Uasin Gishu &bull; P.O. Box 6976-30100</span>
+      <span>WhatsApp &amp; Calls: 0726478585 &bull; 0792264544 &bull; 0794747376 &bull; 0710249278 &bull; 0710245900</span>
+    </div>
+  </footer>
+
+  <!-- ROOM INSPECTOR MODAL (Owner) -->
+  <div id="roomModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-goldMain">
+      <div class="bg-emeraldDeep px-5 py-3 flex justify-between items-center sticky top-0">
+        <h3 id="roomModalTitle" class="text-goldLight font-bold">Room Details</h3>
+        <button onclick="closeModal('roomModal')" class="text-white hover:text-goldLight text-xl font-bold">&times;</button>
+      </div>
+      <div id="roomModalBody" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receiptModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-goldMain overflow-hidden print-only-card">
+      <div class="bg-emeraldDeep px-5 py-3 flex justify-between items-center no-print">
+        <h3 class="text-goldLight font-bold text-sm">Official Automated Receipt</h3>
+        <button onclick="closeModal('receiptModal')" class="text-white hover:text-goldLight text-xl font-bold">&times;</button>
+      </div>
+      <div id="receiptModalBody" class="p-6"></div>
+      <div class="px-6 pb-5 flex justify-end gap-2 no-print">
+        <button onclick="window.print()" class="bg-emeraldDeep text-goldLight text-xs font-bold px-4 py-2 rounded-lg">Print / Save PDF</button>
+        <button onclick="closeModal('receiptModal')" class="bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2 rounded-lg">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTS MODAL -->
+  <div id="contactsModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-goldMain overflow-hidden">
+      <div class="bg-emeraldDeep px-5 py-3 flex justify-between items-center">
+        <h3 class="text-goldLight font-bold text-sm">Maiyo's Apartments — Room Contacts</h3>
+        <button onclick="closeModal('contactsModal')" class="text-white hover:text-goldLight text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-600">
+          <strong>Location:</strong> Saramek Village, Kapsang Sub-Location, Soy Constituency, Uasin Gishu County<br />
+          <strong>Postal Address:</strong> P.O. Box 6976-30100
+        </p>
+        <div id="modalPhoneList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'maiyos_apartments_v1';
+    const CONTACT_NUMBERS = [
+      '0726478585',
+      '0792264544',
+      '0794747376',
+      '0710249278',
+      '0710245900'
+    ];
+
+    let currentUser = null;
+    let activePlot = 'A';
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => {
+        deferredPrompt = null;
+        document.getElementById('installBtn').classList.add('hidden');
+      });
+    }
+
+    function toWhatsAppUrl(localNum) {
+      const intl = '254' + localNum.replace(/^0/, '');
+      const text = encodeURIComponent("Hello, I would like to inquire about a room at Maiyo's Apartments (Saramek Village, Kapsang, Soy Constituency).");
+      return `https://wa.me/${intl}?text=${text}`;
+    }
+
+    function renderPhoneLists() {
+      const authContainer = document.getElementById('authPhoneList');
+      const modalContainer = document.getElementById('modalPhoneList');
+      const authHtml = CONTACT_NUMBERS.map(num => `
+        <a href="${toWhatsAppUrl(num)}" target="_blank" rel="noopener" class="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-xs font-semibold text-emeraldDeep">
+          <span>${num}</span>
+          <span class="text-[10px] bg-emeraldMid text-white px-1.5 py-0.5 rounded">WhatsApp</span>
+        </a>
+      `).join('');
+      const modalHtml = CONTACT_NUMBERS.map(num => `
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <span class="text-sm font-bold text-emeraldDeep">${num}</span>
+          <div class="flex gap-2">
+            <a href="tel:${num}" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1 rounded font-semibold">Call</a>
+            <a href="${toWhatsAppUrl(num)}" target="_blank" rel="noopener" class="text-xs bg-emeraldMid hover:bg-emeraldDeep text-white px-2.5 py-1 rounded font-semibold">WhatsApp</a>
+          </div>
+        </div>
+      `).join('');
+      if (authContainer) authContainer.innerHTML = authHtml;
+      if (modalContainer) modalContainer.innerHTML = modalHtml;
+    }
+
+    function getDefaultState() {
+      const rooms = [];
+      for (let i = 1; i <= 10; i++) {
+        const isUpgraded = i <= 2;
+        rooms.push({
+          id: `A${i}`,
+          plot: 'A',
+          side: i <= 5 ? 'front' : 'back',
+          number: i,
+          label: `A${i}`,
+          type: isUpgraded ? 'Upgraded • Self-Contained' : 'Standard (Not Self-Contained)',
+          upgraded: isUpgraded,
+          rent: isUpgraded ? 3000 : 1500,
+          status: 'vacant',
+          tenantId: null,
+          billedMonths: 0,
+          moveInDate: null
+        });
+      }
+      for (let i = 1; i <= 10; i++) {
+        rooms.push({
+          id: `B${i}`,
+          plot: 'B',
+          side: i <= 5 ? 'front' : 'back',
+          number: i,
+          label: `B${i}`,
+          type: 'Bedsitter • Self-Contained',
+          upgraded: false,
+          rent: 4000,
+          status: 'vacant',
+          tenantId: null,
+          billedMonths: 0,
+          moveInDate: null
+        });
+      }
+      for (let i = 1; i <= 10; i++) {
+        rooms.push({
+          id: `C${i}`,
+          plot: 'C',
+          side: i <= 5 ? 'front' : 'back',
+          number: i,
+          label: `C${i}`,
+          type: '5-Bedroom (Under Construction)',
+          upgraded: false,
+          rent: 8000,
+          status: 'coming_soon',
+          tenantId: null,
+          billedMonths: 0,
+          moveInDate: null
+        });
+      }
+
+      const users = [
+        { id: 'u-owner', role: 'owner', name: "Grandpa (Owner)", email: 'owner@maiyosapartments.com', password: 'owner123', phone: '0726478585', roomId: null },
+        { id: 'u-t1', role: 'tenant', name: 'Teacher Mary Kiprotich', email: 'teacher.a1@test.com', password: 'tenant123', phone: '0712000101', roomId: 'A1' },
+        { id: 'u-t2', role: 'tenant', name: 'Teacher John Koech', email: 'teacher.a4@test.com', password: 'tenant123', phone: '0712000104', roomId: 'A4' },
+        { id: 'u-t3', role: 'tenant', name: 'Brian Mutai', email: 'tenant.b3@test.com', password: 'tenant123', phone: '0712000203', roomId: 'B3' },
+        { id: 'u-t4', role: 'tenant', name: 'Grace Jeruto', email: 'tenant.b7@test.com', password: 'tenant123', phone: '0712000207', roomId: 'B7' }
+      ];
+
+      const assign = (roomId, tenantId, billedMonths, moveInDate) => {
+        const r = rooms.find(x => x.id === roomId);
+        if (r) { r.status = 'occupied'; r.tenantId = tenantId; r.billedMonths = billedMonths; r.moveInDate = moveInDate; }
+      };
+      assign('A1', 'u-t1', 2, '2026-11-01');
+      assign('A4', 'u-t2', 2, '2026-11-01');
+      assign('B3', 'u-t3', 2, '2026-11-01');
+      assign('B7', 'u-t4', 1, '2026-12-01');
+
+      const transactions = [
+        {
+          txnId: 'TXN-2026-0001',
+          refKey: 'A1-2026-11-12',
+          roomId: 'A1',
+          plot: 'A',
+          tenantId: 'u-t1',
+          tenantName: 'Teacher Mary Kiprotich',
+          tenantEmail: 'teacher.a1@test.com',
+          period: 'Nov & Dec 2026 + Advance',
+          amount: 9000,
+          method: 'M-Pesa',
+          status: 'Completed',
+          date: '2026-11-03T10:15:00Z'
+        },
+        {
+          txnId: 'TXN-2026-0002',
+          refKey: 'A4-2026-11',
+          roomId: 'A4',
+          plot: 'A',
+          tenantId: 'u-t2',
+          tenantName: 'Teacher John Koech',
+          tenantEmail: 'teacher.a4@test.com',
+          period: 'Nov & Dec 2026',
+          amount: 3000,
+          method: 'Cash',
+          status: 'Completed',
+          date: '2026-11-05T14:20:00Z'
+        },
+        {
+          txnId: 'TXN-2026-0003',
+          refKey: 'B3-2026-11',
+          roomId: 'B3',
+          plot: 'B',
+          tenantId: 'u-t3',
+          tenantName: 'Brian Mutai',
+          tenantEmail: 'tenant.b3@test.com',
+          period: 'Nov 2026',
+          amount: 4000,
+          method: 'M-Pesa',
+          status: 'Completed',
+          date: '2026-11-08T09:00:00Z'
+        },
+        {
+          txnId: 'TXN-2026-0004',
+          refKey: 'B7-2026-12',
+          roomId: 'B7',
+          plot: 'B',
+          tenantId: 'u-t4',
+          tenantName: 'Grace Jeruto',
+          tenantEmail: 'tenant.b7@test.com',
+          period: 'Dec 2026',
+          amount: 4000,
+          method: 'Airtel Money',
+          status: 'Completed',
+          date: '2026-12-01T16:45:00Z'
+        }
+      ];
+
+      const broadcasts = [
+        {
+          id: 'BR-1',
+          target: 'ALL',
+          subject: "Welcome to Maiyo's Apartments Portal",
+          message: 'You can now check your balances, pay in advance, download receipts, and send suggestions right from your phone or PC.',
+          date: '2026-12-01T08:00:00Z'
+        }
+      ];
+
+      const requests = [];
+      const suggestions = [
+        {
+          id: 'SUG-1',
+          tenantId: 'u-t3',
+          tenantName: 'Brian Mutai',
+          roomId: 'B3',
+          message: 'Could we add an extra solar security light near the back row of Plot B?',
+          status: 'Sent',
+          date: '2026-12-12T17:30:00Z'
+        }
+      ];
+
+      return {
+        plots: {
+          A: { name: "Teachers' Plot", defaultRent: 1500, comingSoon: false },
+          B: { name: 'Middle Bedsitters', defaultRent: 4000, comingSoon: false },
+          C: { name: 'New 5-Bedroom Plot', defaultRent: 8000, comingSoon: true }
+        },
+        rooms,
+        users,
+        transactions,
+        broadcasts,
+        requests,
+        suggestions,
+        txnCounter: 5
+      };
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const s = getDefaultState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        return s;
+      }
+      return JSON.parse(raw);
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      if (!confirm('Reset all data back to the clean demo state?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      if (currentUser) logout();
+      else alert('Demo data has been reset.');
+    }
+
+    function getRoomBalance(state, room) {
+      const totalBilled = (room.billedMonths || 0) * room.rent;
+      const totalPaid = state.transactions
+        .filter(t => t.roomId === room.id && t.tenantId === room.tenantId && t.status === 'Completed')
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+      return {
+        totalBilled,
+        totalPaid,
+        balance: totalBilled - totalPaid
+      };
+    }
+
+    function fmtKES(n) {
+      return 'KES ' + Number(n || 0).toLocaleString('en-KE');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authTitle').textContent = isLogin ? "Sign In to Maiyo's Apartments" : 'Create Tenant Account';
+      document.getElementById('tabLoginBtn').className = isLogin
+        ? 'text-xs px-3 py-1.5 rounded-lg font-semibold bg-goldMain text-emeraldDark'
+        : 'text-xs px-3 py-1.5 rounded-lg font-semibold bg-emeraldDeep text-emerald-100 border border-emerald-700';
+      document.getElementById('tabSignupBtn').className = !isLogin
+        ? 'text-xs px-3 py-1.5 rounded-lg font-semibold bg-goldMain text-emeraldDark'
+        : 'text-xs px-3 py-1.5 rounded-lg font-semibold bg-emeraldDeep text-emerald-100 border border-emerald-700';
+    }
+
+    function quickFill(email, password) {
+      switchAuthTab('login');
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPassword').value = password;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+      const state = loadState();
+      const user = state.users.find(u => u.email.toLowerCase() === email && u.password === pass);
+      const err = document.getElementById('loginError');
+      if (!user) {
+        err.textContent = 'Invalid email or password. Use the Quick Test Credentials or sign up.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      currentUser = user;
+      enterApp();
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const state = loadState();
+      const err = document.getElementById('signupError');
+      if (state.users.some(u => u.email.toLowerCase() === email)) {
+        err.textContent = 'An account with this email already exists.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      const newUser = {
+        id: 'u-' + Date.now(),
+        role: 'tenant',
+        name,
+        email,
+        password,
+        phone,
+        roomId: null
+      };
+      state.users.push(newUser);
+      saveState(state);
+      currentUser = newUser;
+      enterApp();
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('ownerView').classList.add('hidden');
+      document.getElementById('tenantView').classList.add('hidden');
+      document.getElementById('userHeaderControls').classList.add('hidden');
+    }
+
+    function enterApp() {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('userHeaderControls').classList.remove('hidden');
+      document.getElementById('headerUserBadge').textContent = `${currentUser.name} (${currentUser.role === 'owner' ? 'Owner' : 'Tenant'})`;
+      if (currentUser.role === 'owner') {
+        document.getElementById('ownerView').classList.remove('hidden');
+        document.getElementById('tenantView').classList.add('hidden');
+        renderOwnerDashboard();
+      } else {
+        document.getElementById('tenantView').classList.remove('hidden');
+        document.getElementById('ownerView').classList.add('hidden');
+        renderTenantDashboard();
+      }
+    }
+
+    function switchOwnerTab(tab) {
+      ['plots', 'requests', 'broadcast', 'suggestions', 'ledger'].forEach(t => {
+        document.getElementById(`opanel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`otab-${t}`).className = t === tab
+          ? 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-goldMain text-emeraldDark'
+          : 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100 hover:text-white';
+      });
+      if (tab === 'requests') renderOwnerRequests();
+      if (tab === 'broadcast') renderOwnerBroadcasts();
+      if (tab === 'suggestions') renderOwnerSuggestions();
+      if (tab === 'ledger') renderLedger();
+    }
+
+    function selectPlot(plotKey) {
+      activePlot = plotKey;
+      ['A', 'B', 'C'].forEach(k => {
+        document.getElementById(`plotBtn-${k}`).className = k === plotKey
+          ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emeraldDeep text-goldLight border border-goldMain'
+          : 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300';
+      });
+      renderPlotGrid();
+    }
+
+    function renderOwnerDashboard() {
+      const state = loadState();
+      const totalCollected = state.transactions
+        .filter(t => t.status === 'Completed')
+        .reduce((s, t) => s + Number(t.amount), 0);
+      let totalArrears = 0;
+      let totalAdvance = 0;
+      let occupied = 0;
+      let activeRooms = 0;
+      state.rooms.forEach(r => {
+        if (r.status !== 'coming_soon') activeRooms++;
+        if (r.status === 'occupied') {
+          occupied++;
+          const bal = getRoomBalance(state, r).balance;
+          if (bal > 0) totalArrears += bal;
+          if (bal < 0) totalAdvance += Math.abs(bal);
+        }
+      });
+      document.getElementById('ownerStatsGrid').innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-emeraldDeep">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Collected</div>
+          <div class="text-xl font-extrabold text-emeraldDeep mt-1">${fmtKES(totalCollected)}</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-red-600">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Arrears</div>
+          <div class="text-xl font-extrabold text-red-600 mt-1">${fmtKES(totalArrears)}</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-goldMain">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Advance Credit Held</div>
+          <div class="text-xl font-extrabold text-emeraldMid mt-1">${fmtKES(totalAdvance)}</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-emeraldMid">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Occupancy</div>
+          <div class="text-xl font-extrabold text-emeraldDeep mt-1">${occupied} / ${activeRooms} Active</div>
+        </div>
+      `;
+      renderPlotGrid();
+    }
+
+    function renderPlotGrid() {
+      const state = loadState();
+      const plotInfo = state.plots[activePlot];
+      const plotRooms = state.rooms.filter(r => r.plot === activePlot);
+      const front = plotRooms.filter(r => r.side === 'front');
+      const back = plotRooms.filter(r => r.side === 'back');
+
+      const priceCtrl = document.getElementById('plotPriceControl');
+      if (activePlot === 'C' && plotInfo.comingSoon) {
+        priceCtrl.innerHTML = `<button onclick="togglePlotCStatus()" class="bg-goldMain text-emeraldDark font-bold px-3 py-1.5 rounded-lg">Mark Plot C as Open</button>`;
+      } else {
+        priceCtrl.innerHTML = `
+          <span class="text-slate-600 font-semibold">Default Rent:</span>
+          <input id="plotDefaultRentInput" type="number" value="${plotInfo.defaultRent}" class="w-24 px-2 py-1 border border-slate-300 rounded text-xs" />
+          <button onclick="updatePlotDefaultRent('${activePlot}')" class="bg-emeraldDeep text-goldLight px-3 py-1 rounded font-semibold">Update</button>
+        `;
+      }
+
+      const renderRoomCard = (r) => {
+        const tenant = r.tenantId ? state.users.find(u => u.id === r.tenantId) : null;
+        let cls = 'bg-amber-50 border-2 border-goldMain text-slate-800';
+        let badge = '<span class="text-[10px] bg-goldMain/30 text-emeraldDark font-bold px-1.5 py-0.5 rounded">Vacant</span>';
+        let balText = '';
+        if (r.status === 'coming_soon') {
+          cls = 'hatched border border-gray-300 text-gray-500';
+          badge = '<span class="text-[10px] bg-gray-300 text-gray-700 font-bold px-1.5 py-0.5 rounded">Coming Soon</span>';
+        } else if (r.status === 'occupied') {
+          const b = getRoomBalance(state, r).balance;
+          cls = 'bg-emeraldDeep border-2 border-emeraldMid text-white';
+          if (b > 0) {
+            badge = `<span class="text-[10px] bg-red-600 text-white font-bold px-1.5 py-0.5 rounded">Arrears</span>`;
+            balText = `<div class="text-[10px] text-red-200 font-semibold mt-1">Owes ${fmtKES(b)}</div>`;
+          } else if (b < 0) {
+            badge = `<span class="text-[10px] bg-goldMain text-emeraldDark font-bold px-1.5 py-0.5 rounded">Advance</span>`;
+            balText = `<div class="text-[10px] text-goldLight font-semibold mt-1">+${fmtKES(Math.abs(b))}</div>`;
+          } else {
+            badge = `<span class="text-[10px] bg-emeraldMid text-white font-bold px-1.5 py-0.5 rounded">Paid</span>`;
+          }
+        }
+        return `
+          <button onclick="openRoomModal('${r.id}')" class="room-card text-left rounded-xl p-3 ${cls}">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-extrabold text-sm">${r.label}</span>
+              ${badge}
+            </div>
+            <div class="text-[10px] opacity-90 truncate">${r.upgraded ? '★ Upgraded Self-Contained' : r.type}</div>
+            <div class="text-xs font-bold mt-1">${fmtKES(r.rent)}/mo</div>
+            ${tenant ? `<div class="text-[10px] opacity-90 truncate mt-1">${tenant.name}</div>` : ''}
+            ${balText}
+          </button>
+        `;
+      };
+
+      document.getElementById('plotContainer').innerHTML = `
+        <div class="mb-2 text-xs font-bold text-emeraldDeep uppercase tracking-wider">Front Row (Facing Side 1) — ${front.length} Rooms</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">${front.map(renderRoomCard).join('')}</div>
+        <div class="my-4 border-t-4 border-dashed border-goldMain/60 relative text-center">
+          <span class="bg-slate-50 px-3 text-[10px] font-bold text-slate-500 uppercase relative -top-2.5">Central Dividing Wall (Back-to-Back Flat)</span>
+        </div>
+        <div class="mb-2 text-xs font-bold text-emeraldDeep uppercase tracking-wider">Back Row (Facing Side 2) — ${back.length} Rooms</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">${back.map(renderRoomCard).join('')}</div>
+      `;
+    }
+
+    function updatePlotDefaultRent(plotKey) {
+      const val = Number(document.getElementById('plotDefaultRentInput').value);
+      if (!val || val <= 0) return;
+      const state = loadState();
+      state.plots[plotKey].defaultRent = val;
+      state.rooms.filter(r => r.plot === plotKey && !r.upgraded).forEach(r => { r.rent = val; });
+      saveState(state);
+      renderOwnerDashboard();
+    }
+
+    function togglePlotCStatus() {
+      const state = loadState();
+      state.plots.C.comingSoon = false;
+      state.rooms.filter(r => r.plot === 'C').forEach(r => {
+        r.status = 'vacant';
+        r.type = '5-Bedroom Residential';
+      });
+      saveState(state);
+      renderOwnerDashboard();
+    }
+
+    function openRoomModal(roomId) {
+      const state = loadState();
+      const r = state.rooms.find(x => x.id === roomId);
+      const tenant = r.tenantId ? state.users.find(u => u.id === r.tenantId) : null;
+      const txns = state.transactions.filter(t => t.roomId === r.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+      const balInfo = getRoomBalance(state, r);
+
+      document.getElementById('roomModalTitle').textContent = `Plot ${r.plot} — Room ${r.label} (${r.type})`;
+      let html = `
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-lg border">
+            <div class="text-slate-500">Status</div>
+            <div class="font-bold uppercase text-emeraldDeep">${r.status.replace('_',' ')}</div>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border">
+            <div class="text-slate-500">Monthly Rent</div>
+            <div class="flex gap-1 mt-1">
+              <input id="modalRoomRent" type="number" value="${r.rent}" class="w-24 px-2 py-1 border rounded text-xs" />
+              <button onclick="saveRoomRent('${r.id}')" class="bg-emeraldDeep text-goldLight px-2 py-1 rounded text-[11px] font-bold">Save</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (tenant) {
+        html += `
+          <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs space-y-1">
+            <div class="font-bold text-emeraldDeep text-sm">${tenant.name}</div>
+            <div>Email: ${tenant.email} &bull; Phone: ${tenant.phone}</div>
+            <div>Move-in: ${r.moveInDate || 'N/A'} &bull; Billed Months: ${r.billedMonths}</div>
+            <div class="pt-2 font-bold ${balInfo.balance > 0 ? 'text-red-600' : 'text-emeraldMid'}">
+              ${balInfo.balance > 0 ? `Arrears: ${fmtKES(balInfo.balance)}` : balInfo.balance < 0 ? `Advance Credit: ${fmtKES(Math.abs(balInfo.balance))}` : 'Fully Paid (KES 0)'}
+            </div>
+          </div>
+          <form onsubmit="recordManualPayment(event, '${r.id}')" class="p-4 bg-slate-50 rounded-xl border space-y-2">
+            <div class="text-xs font-bold text-emeraldDeep">Log Manual / Cash Payment</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="manAmount" type="number" required min="1" placeholder="Amount (KES)" class="px-2 py-1.5 border rounded text-xs" />
+              <input id="manPeriod" required placeholder="e.g. Jan 2027" class="px-2 py-1.5 border rounded text-xs" />
+              <select id="manMethod" class="px-2 py-1.5 border rounded text-xs">
+                <option value="Cash">Cash</option>
+                <option value="M-Pesa">M-Pesa (Verified)</option>
+                <option value="Airtel Money">Airtel Money (Verified)</option>
+              </select>
+            </div>
+            <button type="submit" class="bg-goldMain text-emeraldDark font-bold text-xs px-4 py-1.5 rounded">Record Payment &amp; Receipt</button>
+          </form>
+        `;
+      } else if (r.status === 'vacant') {
+        html += `<div class="p-4 bg-amber-50 border border-goldMain rounded-xl text-xs text-slate-700">This room is currently vacant and available for tenants to book.</div>`;
+      } else {
+        html += `<div class="p-4 bg-gray-100 border border-gray-300 rounded-xl text-xs text-gray-600">This unit is under construction (Coming Soon).</div>`;
+      }
+
+      html += `
+        <div>
+          <h4 class="text-xs font-bold text-emeraldDeep mb-2">Payment History for Room ${r.label}</h4>
+          ${txns.length === 0 ? '<p class="text-xs text-slate-500">No transactions yet for this room.</p>' : `
+            <div class="space-y-1.5 max-h-48 overflow-y-auto">
+              ${txns.map(t => `
+                <div class="flex justify-between items-center text-xs p-2 bg-slate-50 rounded border">
+                  <div>
+                    <div class="font-bold">${t.txnId} &bull; ${fmtKES(t.amount)}</div>
+                    <div class="text-[10px] text-slate-500">${t.period} &bull; ${t.method} &bull; Ref: ${t.refKey}</div>
+                  </div>
+                  <button onclick="openReceipt('${t.txnId}')" class="text-[11px] bg-emeraldDeep text-goldLight px-2 py-1 rounded">Receipt</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById('roomModalBody').innerHTML = html;
+      openModal('roomModal');
+    }
+
+    function saveRoomRent(roomId) {
+      const val = Number(document.getElementById('modalRoomRent').value);
+      if (!val || val <= 0) return;
+      const state = loadState();
+      const r = state.rooms.find(x => x.id === roomId);
+      r.rent = val;
+      saveState(state);
+      renderOwnerDashboard();
+      openRoomModal(roomId);
+    }
+
+    function recordManualPayment(e, roomId) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('manAmount').value);
+      const period = document.getElementById('manPeriod').value.trim();
+      const method = document.getElementById('manMethod').value;
+      const state = loadState();
+      const r = state.rooms.find(x => x.id === roomId);
+      const tenant = state.users.find(u => u.id === r.tenantId);
+      const txn = createUniqueTransaction(state, r, tenant, amount, period, method);
+      saveState(state);
+      renderOwnerDashboard();
+      openRoomModal(roomId);
+      openReceipt(txn.txnId);
+    }
+
+    function createUniqueTransaction(state, room, tenant, amount, period, method) {
+      const counter = state.txnCounter++;
+      const txnId = `TXN-2026-${String(counter).padStart(4, '0')}`;
+      const cleanPeriod = period.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 10) || 'RENT';
+      const refKey = `${room.id}-${cleanPeriod}-${String(counter).padStart(3, '0')}`;
+      const txn = {
+        txnId,
+        refKey,
+        roomId: room.id,
+        plot: room.plot,
+        tenantId: tenant.id,
+        tenantName: tenant.name,
+        tenantEmail: tenant.email,
+        period,
+        amount: Number(amount),
+        method,
+        status: 'Completed',
+        date: new Date().toISOString()
+      };
+      state.transactions.push(txn);
+      return txn;
+    }
+
+    // Placeholder for Safaricom M-Pesa Daraja STK Push backend integration
+    async function initiateMpesaPayment(room, tenant, amount, period, phone) {
+      console.log('[M-Pesa STK Push Ready]', { roomId: room.id, amount, phone, period });
+      return { success: true, method: 'M-Pesa' };
+    }
+
+    // Placeholder for Airtel Money backend integration
+    async function initiateAirtelPayment(room, tenant, amount, period, phone) {
+      console.log('[Airtel Money Ready]', { roomId: room.id, amount, phone, period });
+      return { success: true, method: 'Airtel Money' };
+    }
+
+    function renderOwnerRequests() {
+      const state = loadState();
+      const box = document.getElementById('ownerRequestsList');
+      if (state.requests.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-500">No booking or room change requests at the moment.</p>';
+        return;
+      }
+      box.innerHTML = state.requests.map(req => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-3 text-xs">
+          <div>
+            <div class="font-bold text-emeraldDeep">${req.type === 'book' ? 'Room Booking' : 'Room Change'}: ${req.tenantName}</div>
+            <div class="text-slate-600">Requested Room: <strong>${req.targetRoomId}</strong> ${req.fromRoomId ? `(from ${req.fromRoomId})` : ''} &bull; Status: <strong>${req.status}</strong></div>
+          </div>
+          ${req.status === 'Pending' ? `
+            <div class="flex gap-2">
+              <button onclick="handleRequestDecision('${req.id}', 'Approved')" class="bg-emeraldDeep text-goldLight px-3 py-1 rounded font-bold">Approve</button>
+              <button onclick="handleRequestDecision('${req.id}', 'Rejected')" class="bg-red-600 text-white px-3 py-1 rounded font-bold">Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function handleRequestDecision(reqId, decision) {
+      const state = loadState();
+      const req = state.requests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = decision;
+      if (decision === 'Approved') {
+        const tenant = state.users.find(u => u.id === req.tenantId);
+        const target = state.rooms.find(r => r.id === req.targetRoomId);
+        if (req.fromRoomId) {
+          const old = state.rooms.find(r => r.id === req.fromRoomId);
+          if (old) { old.status = 'vacant'; old.tenantId = null; old.billedMonths = 0; }
+        }
+        if (target && tenant) {
+          target.status = 'occupied';
+          target.tenantId = tenant.id;
+          target.billedMonths = 1;
+          target.moveInDate = new Date().toISOString().slice(0, 10);
+          tenant.roomId = target.id;
+        }
+      }
+      saveState(state);
+      renderOwnerRequests();
+      renderOwnerDashboard();
+    }
+
+    function sendBroadcast(e) {
+      e.preventDefault();
+      const target = document.getElementById('broadcastTarget').value;
+      const subject = document.getElementById('broadcastSubject').value.trim();
+      const message = document.getElementById('broadcastMessage').value.trim();
+      const state = loadState();
+      state.broadcasts.unshift({
+        id: 'BR-' + Date.now(),
+        target,
+        subject,
+        message,
+        date: new Date().toISOString()
+      });
+      saveState(state);
+      e.target.reset();
+      renderOwnerBroadcasts();
+    }
+
+    function renderOwnerBroadcasts() {
+      const state = loadState();
+      document.getElementById('ownerBroadcastList').innerHTML = state.broadcasts.map(b => `
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+          <div class="flex justify-between font-bold text-emeraldDeep">
+            <span>${b.subject}</span>
+            <span class="text-[10px] bg-goldMain/30 px-1.5 py-0.5 rounded">${b.target}</span>
+          </div>
+          <p class="text-slate-600 mt-1">${b.message}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderOwnerSuggestions() {
+      const state = loadState();
+      const box = document.getElementById('ownerSuggestionsList');
+      if (state.suggestions.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-500">No tenant suggestions yet.</p>';
+        return;
+      }
+      box.innerHTML = state.suggestions.map(s => `
+        <div class="p-4 rounded-xl border bg-slate-50 flex justify-between items-start gap-3 text-xs">
+          <div>
+            <div class="font-bold text-emeraldDeep">${s.tenantName} (Room ${s.roomId || 'Unassigned'})</div>
+            <p class="text-slate-700 mt-1">${s.message}</p>
+          </div>
+          <button onclick="markSuggestionReviewed('${s.id}')" class="px-2.5 py-1 rounded font-bold text-[10px] ${s.status === 'Reviewed' ? 'bg-emerald-100 text-emeraldDeep' : 'bg-goldMain text-emeraldDark'}">
+            ${s.status === 'Reviewed' ? 'Reviewed' : 'Mark Reviewed'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function markSuggestionReviewed(id) {
+      const state = loadState();
+      const s = state.suggestions.find(x => x.id === id);
+      if (s) s.status = 'Reviewed';
+      saveState(state);
+      renderOwnerSuggestions();
+    }
+
+    function renderLedger() {
+      const state = loadState();
+      const q = (document.getElementById('ledgerSearch')?.value || '').toLowerCase();
+      const rows = state.transactions
+        .filter(t => !q || `${t.txnId} ${t.refKey} ${t.roomId} ${t.tenantName}`.toLowerCase().includes(q))
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+      document.getElementById('ledgerTableBody').innerHTML = rows.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-mono font-bold text-emeraldDeep">${t.txnId}</td>
+          <td class="p-2.5 font-mono text-[11px]">${t.refKey}</td>
+          <td class="p-2.5 font-bold">${t.roomId}</td>
+          <td class="p-2.5">${t.tenantName}</td>
+          <td class="p-2.5">${t.period}</td>
+          <td class="p-2.5">${t.method}</td>
+          <td class="p-2.5 text-right font-bold">${fmtKES(t.amount)}</td>
+          <td class="p-2.5"><span class="bg-emerald-100 text-emeraldDeep px-1.5 py-0.5 rounded font-bold">${t.status}</span></td>
+          <td class="p-2.5"><button onclick="openReceipt('${t.txnId}')" class="text-emeraldDeep underline font-semibold">View</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function switchTenantTab(tab) {
+      ['pay', 'receipts', 'rooms', 'messages', 'suggest'].forEach(t => {
+        document.getElementById(`tpanel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ttab-${t}`).className = t === tab
+          ? 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-goldMain text-emeraldDark'
+          : 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-emeraldDark text-emerald-100';
+      });
+    }
+
+    function renderTenantDashboard() {
+      const state = loadState();
+      const freshUser = state.users.find(u => u.id === currentUser.id);
+      currentUser = freshUser;
+      const myRoom = freshUser.roomId ? state.rooms.find(r => r.id === freshUser.roomId) : null;
+      const myTxns = state.transactions.filter(t => t.tenantId === freshUser.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+      const banner = document.getElementById('tenantReminderBanner');
+      if (myRoom) {
+        const bal = getRoomBalance(state, myRoom).balance;
+        if (bal > 0) {
+          banner.innerHTML = `<div class="bg-red-50 border-l-4 border-red-600 p-4 rounded-xl text-xs text-red-900"><strong>Payment Reminder:</strong> You have an outstanding balance of <strong>${fmtKES(bal)}</strong> for Room <strong>${myRoom.label}</strong>. Please clear it using M-Pesa or Airtel Money below.</div>`;
+        } else {
+          banner.innerHTML = `<div class="bg-emerald-50 border-l-4 border-emeraldMid p-4 rounded-xl text-xs text-emeraldDeep"><strong>You're all caught up!</strong> ${bal < 0 ? `You have an advance credit of <strong>${fmtKES(Math.abs(bal))}</strong>.` : 'Your rent is paid in full.'} You can pay in advance anytime.</div>`;
+        }
+      } else {
+        banner.innerHTML = `<div class="bg-amber-50 border-l-4 border-goldMain p-4 rounded-xl text-xs text-slate-800"><strong>Welcome!</strong> You do not have an assigned room yet. Open the <strong>Book / Change Room</strong> tab to request a vacant unit.</div>`;
+      }
+
+      const bal = myRoom ? getRoomBalance(state, myRoom).balance : 0;
+      document.getElementById('tenantSummaryCards').innerHTML = `
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emeraldDeep">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">My Room</div>
+          <div class="text-xl font-extrabold text-emeraldDeep mt-1">${myRoom ? `Plot ${myRoom.plot} — ${myRoom.label}` : 'Not Assigned'}</div>
+          <div class="text-[11px] text-slate-500">${myRoom ? myRoom.type : 'Request a room below'}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-goldMain">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Monthly Rent</div>
+          <div class="text-xl font-extrabold text-emeraldDeep mt-1">${myRoom ? fmtKES(myRoom.rent) : '—'}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 ${bal > 0 ? 'border-red-600' : 'border-emeraldMid'}">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">${bal > 0 ? 'Arrears Due' : 'Advance Credit'}</div>
+          <div class="text-xl font-extrabold ${bal > 0 ? 'text-red-600' : 'text-emeraldMid'} mt-1">${fmtKES(Math.abs(bal))}</div>
+        </div>
+      `;
+
+      document.getElementById('tpanel-pay').innerHTML = myRoom ? `
+        <form onsubmit="handleTenantPayment(event)" class="max-w-md space-y-4">
+          <h3 class="text-sm font-bold text-emeraldDeep">Pay Rent / Pay in Advance — Room ${myRoom.label}</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (KES)</label>
+            <input id="tPayAmount" type="number" required min="1" value="${bal > 0 ? bal : myRoom.rent}" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Month(s) Covered</label>
+            <input id="tPayPeriod" required value="January 2027" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Money Number</label>
+            <input id="tPayPhone" required value="${freshUser.phone}" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button type="submit" onclick="this.form.dataset.method='M-Pesa'" class="bg-emeraldDeep hover:bg-emeraldMid text-goldLight font-bold py-2.5 rounded-lg text-xs">Pay via M-Pesa</button>
+            <button type="submit" onclick="this.form.dataset.method='Airtel Money'" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs">Pay via Airtel Money</button>
+          </div>
+          <p class="text-[11px] text-slate-500">Demo mode generates an instant receipt with a unique Transaction ID &amp; Reference Key ready for live Daraja / Airtel API keys.</p>
+        </form>
+      ` : '<p class="text-xs text-slate-600">Once your room booking is approved by the owner, you can pay rent here.</p>';
+
+      document.getElementById('tpanel-receipts').innerHTML = myTxns.length === 0
+        ? '<p class="text-xs text-slate-500">No payments recorded yet.</p>'
+        : `<div class="space-y-2">${myTxns.map(t => `
+          <div class="flex flex-wrap justify-between items-center p-3 bg-slate-50 rounded-xl border text-xs">
+            <div>
+              <div class="font-bold text-emeraldDeep">${t.txnId} &bull; ${fmtKES(t.amount)} (${t.method})</div>
+              <div class="text-slate-500">${t.period} &bull; Ref: ${t.refKey} &bull; ${new Date(t.date).toLocaleDateString()}</div>
+            </div>
+            <button onclick="openReceipt('${t.txnId}')" class="bg-emeraldDeep text-goldLight px-3 py-1.5 rounded-lg font-bold">View Receipt</button>
+          </div>
+        `).join('')}</div>`;
+
+      const vacant = state.rooms.filter(r => r.status === 'vacant');
+      document.getElementById('tpanel-rooms').innerHTML = `
+        <h3 class="text-sm font-bold text-emeraldDeep mb-3">${myRoom ? 'Request Room Change' : 'Book a Vacant Room'}</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${vacant.map(r => `
+            <div class="p-3 rounded-xl border-2 border-goldMain bg-amber-50 text-xs">
+              <div class="font-extrabold text-emeraldDeep">Plot ${r.plot} — ${r.label}</div>
+              <div class="text-[10px] text-slate-600">${r.type}</div>
+              <div class="font-bold mt-1">${fmtKES(r.rent)}/mo</div>
+              <button onclick="submitRoomRequest('${r.id}')" class="mt-2 w-full bg-emeraldDeep text-goldLight py-1.5 rounded font-bold text-[11px]">
+                ${myRoom ? 'Request Change' : 'Request Booking'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const myPlotTag = myRoom ? `PLOT_${myRoom.plot}` : null;
+      const myBroadcasts = state.broadcasts.filter(b => b.target === 'ALL' || b.target === myPlotTag);
+      document.getElementById('tpanel-messages').innerHTML = myBroadcasts.length === 0
+        ? '<p class="text-xs text-slate-500">No announcements yet.</p>'
+        : `<div class="space-y-3">${myBroadcasts.map(b => `
+          <div class="p-4 bg-slate-50 rounded-xl border text-xs">
+            <div class="font-bold text-emeraldDeep">${b.subject}</div>
+            <p class="text-slate-700 mt-1">${b.message}</p>
+            <div class="text-[10px] text-slate-400 mt-1">${new Date(b.date).toLocaleString()}</div>
+          </div>
+        `).join('')}</div>`;
+
+      const mySugs = state.suggestions.filter(s => s.tenantId === freshUser.id);
+      document.getElementById('tpanel-suggest').innerHTML = `
+        <form onsubmit="submitSuggestion(event)" class="max-w-lg space-y-3 mb-5">
+          <h3 class="text-sm font-bold text-emeraldDeep">Send Suggestion or Maintenance Note to Owner</h3>
+          <textarea id="sugText" rows="3" required placeholder="Type your suggestion or issue..." class="w-full px-3 py-2 border rounded-lg text-sm"></textarea>
+          <button type="submit" class="bg-emeraldDeep text-goldLight font-bold text-xs px-5 py-2 rounded-lg">Send Suggestion</button>
+        </form>
+        <div class="space-y-2">
+          ${mySugs.map(s => `
+            <div class="p-3 bg-slate-50 rounded-lg border text-xs flex justify-between">
+              <span>${s.message}</span>
+              <span class="font-bold text-emeraldDeep">${s.status}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function handleTenantPayment(e) {
+      e.preventDefault();
+      const method = e.target.dataset.method || 'M-Pesa';
+      const amount = Number(document.getElementById('tPayAmount').value);
+      const period = document.getElementById('tPayPeriod').value.trim();
+      const phone = document.getElementById('tPayPhone').value.trim();
+      const state = loadState();
+      const myRoom = state.rooms.find(r => r.id === currentUser.roomId);
+      if (!myRoom) return;
+
+      const res = method === 'M-Pesa'
+        ? await initiateMpesaPayment(myRoom, currentUser, amount, period, phone)
+        : await initiateAirtelPayment(myRoom, currentUser, amount, period, phone);
+
+      if (res.success) {
+        const txn = createUniqueTransaction(state, myRoom, currentUser, amount, period, res.method);
+        saveState(state);
+        renderTenantDashboard();
+        openReceipt(txn.txnId);
+      }
+    }
+
+    function submitRoomRequest(targetRoomId) {
+      const state = loadState();
+      state.requests.push({
+        id: 'REQ-' + Date.now(),
+        type: currentUser.roomId ? 'change' : 'book',
+        tenantId: currentUser.id,
+        tenantName: currentUser.name,
+        fromRoomId: currentUser.roomId,
+        targetRoomId,
+        status: 'Pending'
+      });
+      saveState(state);
+      alert(`Request sent to owner for Room ${targetRoomId}!`);
+    }
+
+    function submitSuggestion(e) {
+      e.preventDefault();
+      const message = document.getElementById('sugText').value.trim();
+      const state = loadState();
+      state.suggestions.unshift({
+        id: 'SUG-' + Date.now(),
+        tenantId: currentUser.id,
+        tenantName: currentUser.name,
+        roomId: currentUser.roomId,
+        message,
+        status: 'Sent',
+        date: new Date().toISOString()
+      });
+      saveState(state);
+      renderTenantDashboard();
+    }
+
+    function openReceipt(txnId) {
+      const state = loadState();
+      const t = state.transactions.find(x => x.txnId === txnId);
+      if (!t) return;
+      const room = state.rooms.find(r => r.id === t.roomId);
+      const bal = room ? getRoomBalance(state, room).balance : 0;
+      document.getElementById('receiptModalBody').innerHTML = `
+        <div class="text-center border-b pb-3 mb-3">
+          <div class="text-lg font-extrabold text-emeraldDeep">MAIYO'S APARTMENTS</div>
+          <div class="text-[11px] text-slate-600">Saramek Village, Kapsang Sub-Location, Soy Constituency, Uasin Gishu</div>
+          <div class="text-[11px] text-slate-600">P.O. Box 6976-30100 &bull; WhatsApp/Tel: 0726478585 / 0792264544</div>
+          <div class="mt-2 inline-block bg-goldLight text-emeraldDark font-bold text-xs px-3 py-1 rounded">OFFICIAL PAYMENT RECEIPT</div>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Receipt / TXN ID:</span><strong class="font-mono">${t.txnId}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Reference Key:</span><strong class="font-mono">${t.refKey}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Date:</span><span>${new Date(t.date).toLocaleString()}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Tenant:</span><strong>${t.tenantName}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Room:</span><strong>Plot ${t.plot} — ${t.roomId}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Period Covered:</span><span>${t.period}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Payment Method:</span><span>${t.method}</span></div>
+          <div class="flex justify-between pt-2 border-t text-sm font-extrabold text-emeraldDeep">
+            <span>Amount Paid:</span><span>${fmtKES(t.amount)}</span>
+          </div>
+          <div class="flex justify-between text-xs font-bold ${bal > 0 ? 'text-red-600' : 'text-emeraldMid'}">
+            <span>${bal > 0 ? 'Remaining Arrears:' : 'Advance Credit Balance:'}</span>
+            <span>${fmtKES(Math.abs(bal))}</span>
+          </div>
+        </div>
+      `;
+      openModal('receiptModal');
+    }
+
+    function openContactsModal() { openModal('contactsModal'); }
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    renderPhoneLists();
+  </script>
+</body>
+</html>
